@@ -23,7 +23,7 @@ const Rezept = (() => {
     for (const s of z.slice(1)) { const m = s.match(/^\d+\. (.+)$/); m ? schritte.push(m[1]) : rest.push(s); }
     if (!zutaten.length || !schritte.length) return null;
     const por = +(k.datum.match(/^(\d+) (?:Portion|serving)/) || [])[1] || 0, text = rest.map(s => s.match(/^(?:Mengen in den Schritten gelten für|Amounts in the steps are for) (\d+)/)).find(Boolean);
-    return { titel: k.titel, zutaten, schritte, por, textPor: text ? +text[1] : por, gekuerzt: rest.some(s => /^(Die weiteren Schritte|The remaining steps)/.test(s)) };
+    return { titel: k.titel, zutaten, schritte, por, textPor: text ? +text[1] : por, allergene: (rest.map(s => s.match(/^(?:Allergene|Allergens): (.+)$/)).find(Boolean) || [])[1] || "", gekuerzt: rest.some(s => /^(Die weiteren Schritte|The remaining steps)/.test(s)) };
   }
 
   const zahl = n => { const g = Math.floor(n + 1e-9), r = n - g; return Math.abs(r - .5) < .01 ? (g || "") + "½" : n.toLocaleString(L("de-DE", "en-GB"), { maximumFractionDigits: n < 10 ? 2 : 0 }); };
@@ -60,9 +60,11 @@ const Rezept = (() => {
   const zeile = x => [menge(x, faktor()), x.name + (x.fest && faktor() !== 1 && !/\(für /.test(x.name) ? ` (${L("für", "for")} ${r.por})` : "")];
 
   // Der Text fürs Bild, mit den gewählten Portionen
-  const bildtext = () => [L("Zutaten: ", "Ingredients: ") + r.zutaten.map(x => zeile(x).filter(Boolean).join(" ")).join(", ") + ".", ...r.schritte.map((s, i) => `${i + 1}. ${s}`),
+  const bildtext = () => [L("Zutaten: ", "Ingredients: ") + r.zutaten.map(x => zeile(x).filter(Boolean).join(" ")).join(", ") + ".", r.allergene ? L("Allergene: ", "Allergens: ") + r.allergene : "", ...r.schritte.map((s, i) => `${i + 1}. ${s}`),
     st.por !== r.textPor && r.schritte.some(mitMenge) ? L(`Mengen in den Schritten gelten für ${r.textPor} Portionen.`, `Amounts in the steps are for ${r.textPor} servings.`) : "", r.gekuerzt ? L("Die weiteren Schritte passen nicht auf die Karte.", "The remaining steps do not fit on the card.") : ""].filter(Boolean).join("\n");
   const mitMenge = t => /\d+ ?(ml|Liter|EL|TL|g|kg|litres?|tbsp|tsp)\b/.test(t);
+
+  const allergie = () => r.allergene ? el("p", { class: "allergie" }, el("b", {}, L("Allergene: ", "Allergens: ")), r.allergene) : "";
 
   function einkauf() {
     const offen = r.zutaten.length - st.hat.length, box = $("einkauf");
@@ -71,6 +73,7 @@ const Rezept = (() => {
       el("h1", {}, r.titel),
       el("div", { class: "kopf" }, el("p", { "aria-live": "polite" }, offen ? L(`Noch ${offen} offen`, `${offen} left`) : L("Alles da", "Got everything")),
         r.por ? el("div", { class: "stufen" }, stufe(-1, "−", L("Weniger Portionen", "Fewer servings")), el("output", {}, portionen()), stufe(1, "+", L("Mehr Portionen", "More servings"))) : ""),
+      allergie(),
       el("label", { class: "markt" }, el("span", {}, L("Wo kaufst du ein?", "Where do you shop?")), el("select", { onchange: e => { st.markt = e.target.value; merke(); einkauf(); $("einkauf").querySelector("select").focus({ preventScroll: true }); } },
         ...[["", L("Egal", "Anywhere")], ...Object.entries(MAERKTE).map(([id, m]) => [id, m.name])].map(([id, n]) => el("option", { value: id, ...(id === (st.markt || "") ? { selected: "" } : {}) }, n)))),
       marktzeile(st.markt) ? el("p", { class: "leise" }, marktzeile(st.markt) + L(" Sortiment je nach Filiale.", " Stock varies by shop.")) : "",
@@ -83,7 +86,7 @@ const Rezept = (() => {
     const f = r.zutaten.filter((_, i) => !st.hat.includes(i)), gruppen = new Map(LAUFWEG.map(a => [a, []]));
     for (const x of f.length ? f : r.zutaten) { const [m, n] = zeile(x), p = produkt(x.name, st.markt); gruppen.get(abteilung(x.name)).push(`- ${n}${m ? ", " + m : ""}${p ? ` (${p})` : ""}`); }
     const kopf = [r.por ? portionen() : "", MAERKTE[st.markt]?.name || ""].filter(Boolean).join(", ");
-    return [[L("Einkauf: ", "Shopping: ") + r.titel, kopf].filter(Boolean).join("\n"), ...[...gruppen].filter(g => g[1].length).map(([a, l]) => L(a, ABTEILUNG_EN[a]) + "\n" + l.join("\n"))].join("\n\n");
+    return [[L("Einkauf: ", "Shopping: ") + r.titel, kopf].filter(Boolean).join("\n"), ...[...gruppen].filter(g => g[1].length).map(([a, l]) => L(a, ABTEILUNG_EN[a]) + "\n" + l.join("\n")), r.allergene ? L("Allergene: ", "Allergens: ") + r.allergene : ""].filter(Boolean).join("\n\n");
   }
   async function teile() {
     const t = listentext();
@@ -111,6 +114,7 @@ const Rezept = (() => {
       st.uhren.length ? el("p", { class: "leise" }, L("Lass die Seite offen, sonst klingelt es nicht.", "Keep this page open, or it will not ring.")) : "",
       el("h1", { tabindex: "-1" }, i < n ? L(`Schritt ${i + 1} von ${n}`, `Step ${i + 1} of ${n}`) : r.gekuerzt ? L("Hier endet die Karte", "The card ends here") : L("Guten Appetit", "Enjoy your meal")),
       el("p", { class: "gross" }, i < n ? t : r.gekuerzt ? L("Das Rezept ist länger. Lass dir den Rest zeigen.", "The recipe is longer. Ask for the rest.") : ""),
+      i === 0 ? allergie() : "",
       el("div", { class: "reihe" }, ...dauern(t).map(d => el("button", { type: "button", onclick: () => { try { ton ||= new (window.AudioContext || window.webkitAudioContext)(); ton.resume(); } catch { /* ohne Ton */ } st.uhren.push({ id: "u" + Date.now().toString(36), name: L(`Schritt ${i + 1}, `, `Step ${i + 1}, `) + d.text, ende: Date.now() + d.s * 1000 }); merke(); koche(); starte(); } }, "Timer " + d.text))),
       mit.length ? el("div", { class: "zeilen" }, ...mit.map(x => { const [m, nn] = zeile(x); return el("div", { class: "zeile" }, el("span", {}, nn), el("b", {}, m)); })) : "",
       r.por && st.por !== r.textPor && mitMenge(t) ? el("p", { class: "leise" }, L(`Mengen im Text gelten für ${r.textPor} Portionen.`, `Amounts in the text are for ${r.textPor} servings.`)) : "");

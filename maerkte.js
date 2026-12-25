@@ -11,7 +11,7 @@ const FUNDORT = [
   [/^tempeh/i, ["Kühlregal, beim Tofu.", "Chilled section, next to the tofu."], { rewe: "REWE Bio Tempeh Natur" }, ["Gibt es nicht überall. Tofu geht auch.", "Not sold everywhere. Tofu works too."]],
   [/^tofu/i, ["Kühlregal, bei den veganen Sachen.", "Chilled section, with the vegan products."], { rewe: "REWE Bio pflanzlich", lidl: "Vemondo" }],
   [/^tahin/i, ["Heißt auch Tahini. Bei internationalen Lebensmitteln oder bei Bio.", "Also called Sesammus. With international or organic food."], { edeka: "EDEKA Bio Tahin Sesammus" }, ["Hier oft nur in Aktionswochen.", "Often only during special weeks here."]],
-  [/^miso/i, ["Heißt auch Misopaste. Asia-Regal oder Kühlregal.", "Also called Misopaste. Asian shelf or chilled section."], {}, ["Gibt es nicht überall. Sojasauce geht zur Not.", "Not sold everywhere. Soy sauce works at a pinch."]],
+  [/^miso/i, ["Heißt auch Misopaste. Asia-Regal oder Kühlregal.", "Also called Misopaste. Asian shelf or chilled section."], {}, ["Gibt es nicht überall. Sojasauce geht zur Not, enthält aber meist Weizen.", "Not sold everywhere. Soy sauce works at a pinch, but usually contains wheat."]],
   [/^kimchi/i, ["Kühlregal.", "Chilled section."], {}, ["Gibt es nicht überall. Frisches Sauerkraut geht auch.", "Not sold everywhere. Fresh sauerkraut works too."]],
   [/^sauerkraut/i, ["Frisch aus dem Kühlregal, nicht aus der Dose.", "Fresh from the chilled section, not canned."], {}],
   [/^haferdrink/i, ["Auf „mit Calcium“ achten. Bio-Drinks haben meist keins.", "Look for „mit Calcium“. Organic ones usually have none."], {}],

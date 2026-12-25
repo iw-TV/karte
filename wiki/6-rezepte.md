@@ -18,6 +18,7 @@ Zutaten: 200 g Berglinsen, 2 Stück Möhre, 1 EL Olivenöl, Salz.
 
 - Jeder Schritt ist ein eigener Absatz, im Umschlag also durch `\r` getrennt.
 - Steht ein Komma in einer Zutat, folgt danach ein geschütztes Leerzeichen (`\u00a0`). Sonst werden daraus zwei Zutaten.
+- Freiwillig: ein Absatz „Allergene: Soja, Sesam. Packungen prüfen.“ vor den Schritten. Er erscheint beim Einkaufen, beim ersten Schritt und in der geteilten Liste. Auf Englisch beginnt er mit „Allergens:“. Die Seite prüft nichts nach, die Angabe muss stimmen.
 - Aus „25 Minuten“ im Text wird von selbst ein Timer.
 - Gelten die Mengen in den Schritten für andere Portionen als die Zutaten, kommt als letzter Absatz dazu: „Mengen in den Schritten gelten für 4 Portionen.“
 
