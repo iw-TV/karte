@@ -43,3 +43,4 @@ button.zeile[aria-pressed=true]{color:var(--soft)}button.zeile[aria-pressed=true
 .uhr{display:flex;justify-content:space-between;width:100%;margin-bottom:8px;background:none;border-color:var(--line);color:var(--ink)}.uhr b{font-size:24px;font-variant-numeric:tabular-nums}.uhr.um{background:var(--acc);border-color:var(--acc);color:var(--on)}
 #tasten button:not(.still){flex:1}
 @media(max-height:600px){body[data-blick] #hinweis{display:none}}
+.allergie{margin:0 0 8px!important;font-size:15px;line-height:1.4}.gross+.allergie{margin-top:14px!important}
