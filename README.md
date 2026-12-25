@@ -35,8 +35,10 @@ Du brauchst nur ein GitHub-Konto. Das [Wiki](wiki/README.md) führt dich durch:
 
 ## In English
 
-This page turns a QR code into an image card you can save on your phone. No app, no account, no database. The text is packed into the link after the `#`, a part the browser does not send to the server. I built it to hand a single item from my private app to someone sitting across from me. The guide in [wiki](wiki/README.md) is in German, the page itself switches to English by browser language.
+This page turns a QR code into an image card you can save on your phone. No app, no account, no database. The text is packed into the link after the `#`, a part the browser does not send to the server. I built it to hand a single item from my private app to someone sitting across from me. The guide in [wiki](wiki/README.md) is in German, the page itself switches to English by browser language. Code and guide are under the MIT license.
 
-## Schriften
+## Lizenz
 
-Newsreader und Schibsted Grotesk, beide unter der SIL Open Font License. Die Lizenztexte liegen im Ordner [schrift](schrift).
+Der Code und die Anleitung stehen unter der [MIT-Lizenz](LICENSE): Du darfst alles nutzen, ändern und weitergeben, auch in eigenen Projekten. Der Lizenztext mit dem Urhebervermerk muss dabei bleiben, und es gibt keine Gewährleistung.
+
+Die Schriften Newsreader und Schibsted Grotesk haben eine eigene Lizenz, die SIL Open Font License. Die Texte dazu liegen im Ordner [schrift](schrift).
