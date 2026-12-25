@@ -1,7 +1,8 @@
 // Der ganze Inhalt der Karte steht hinter dem # im Link. Der Browser schickt diesen Teil nie an einen Server.
 // Aufbau: gepackter Text, zeilenweise: Art, Titel, Text, Quelle, Datum, Adresse, Bilddatei bei Wikimedia Commons
 "use strict";
-const $ = id => document.getElementById(id), DE = /^de/i.test(navigator.language || "de"), L = (de, en) => DE ? de : en;
+const $ = id => document.getElementById(id), BROWSER_DE = /^de/i.test(navigator.language || "de"), L = (de, en) => DE ? de : en;
+let DE = BROWSER_DE; // Rezepte bringen ihre Sprache mit, sonst entscheidet der Browser
 const W = 1080, H = 1350, RAND = 88;
 
 async function lies() {
@@ -76,9 +77,9 @@ function zeichne(k, bild) {
 
 async function zeig() {
   const melde = t => { $("bild").hidden = true; $("sichern").hidden = true; $("quelle").hidden = true; $("hinweis").textContent = ""; $("info").textContent = t; };
-  document.documentElement.lang = L("de", "en"); Rezept.aus();
+  DE = BROWSER_DE; Rezept.aus();
   let k = null;
-  try { k = await lies(); } catch { return melde(L("Dieser Link ist unvollständig. Scanne den Code noch einmal.", "This link is incomplete. Please scan the code again.")); }
+  try { k = await lies(); if (k && /^(Rezept|Recipe)$/.test(k.art)) DE = k.art === "Rezept"; document.documentElement.lang = L("de", "en"); } catch { return melde(L("Dieser Link ist unvollständig. Scanne den Code noch einmal.", "This link is incomplete. Please scan the code again.")); }
   if (!k) return melde(location.hash.length > 1 ? L("Dieser Link ist unvollständig. Scanne den Code noch einmal.", "This link is incomplete. Please scan the code again.") : L("Hier erscheint eine Karte, wenn du einen passenden QR-Code scannst.", "A card appears here when you scan a matching QR code."));
   melde(L("Karte wird gezeichnet …", "Drawing the card …"));
   const [bild] = await Promise.all([gemaelde(k.datei), document.fonts.load("600 60px Newsreader"), document.fonts.load("400 40px Schibsted"), document.fonts.load("600 40px Schibsted")]);

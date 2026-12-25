@@ -4,8 +4,8 @@
 "use strict";
 const Rezept = (() => {
   const BRUCH = { "½": .5, "¼": .25, "¾": .75, "⅓": 1 / 3, "⅔": 2 / 3 };
-  const PAARE = [["Glas", "Gläser"], ["Zehe", "Zehen"], ["Scheibe", "Scheiben"], ["Stange", "Stangen"], ["Prise", "Prisen"], ["Dose", "Dosen"]];
-  const EINHEIT = /^(kg|g|ml|l|EL|TL|Stück|Stk\.?|Bund|Pck\.|Glas|Gläser|Zehen?|Scheiben?|Stangen?|Prisen?|Dosen?)\s+(.+)$/;
+  const PAARE = [["Glas", "Gläser"], ["Zehe", "Zehen"], ["Scheibe", "Scheiben"], ["Stange", "Stangen"], ["Prise", "Prisen"], ["Dose", "Dosen"], ["clove", "cloves"], ["jar", "jars"], ["slice", "slices"], ["stalk", "stalks"]];
+  const EINHEIT = /^(kg|g|ml|l|EL|TL|Stück|Stk\.?|Bund|Pck\.|Glas|Gläser|Zehen?|Scheiben?|Stangen?|Prisen?|Dosen?|tbsp|tsp|cloves?|jars?|slices?|stalks?)\s+(.+)$/;
 
   function zutat(roh) {
     const s = roh.replace(/\u00a0/g, " ").trim(), m = s.match(/^(\d+(?:[.,]\d+)?)?([½¼¾⅓⅔])?\s*(.+)$/);
@@ -18,15 +18,15 @@ const Rezept = (() => {
   function lies(k) {
     if (!/^(Rezept|Recipe)$/.test(k.art)) return null;
     const z = k.inhalt.split("\n").map(s => s.trim()).filter(Boolean);
-    if (!z[0]?.startsWith("Zutaten: ")) return null;
-    const zutaten = z[0].slice(9).replace(/\.$/, "").split(/, +/).filter(Boolean).map(zutat), schritte = [], rest = [];
+    const kopf = z[0]?.match(/^(Zutaten|Ingredients): /); if (!kopf) return null;
+    const zutaten = z[0].slice(kopf[0].length).replace(/\.$/, "").split(/, +/).filter(Boolean).map(zutat), schritte = [], rest = [];
     for (const s of z.slice(1)) { const m = s.match(/^\d+\. (.+)$/); m ? schritte.push(m[1]) : rest.push(s); }
     if (!zutaten.length || !schritte.length) return null;
-    const por = +(k.datum.match(/^(\d+) Portion/) || [])[1] || 0, text = rest.map(s => s.match(/^Mengen in den Schritten gelten für (\d+)/)).find(Boolean);
-    return { titel: k.titel, zutaten, schritte, por, textPor: text ? +text[1] : por, gekuerzt: rest.some(s => s.startsWith("Die weiteren Schritte")) };
+    const por = +(k.datum.match(/^(\d+) (?:Portion|serving)/) || [])[1] || 0, text = rest.map(s => s.match(/^(?:Mengen in den Schritten gelten für|Amounts in the steps are for) (\d+)/)).find(Boolean);
+    return { titel: k.titel, zutaten, schritte, por, textPor: text ? +text[1] : por, gekuerzt: rest.some(s => /^(Die weiteren Schritte|The remaining steps)/.test(s)) };
   }
 
-  const zahl = n => { const g = Math.floor(n + 1e-9), r = n - g; return Math.abs(r - .5) < .01 ? (g || "") + "½" : n.toLocaleString("de-DE", { maximumFractionDigits: n < 10 ? 2 : 0 }); };
+  const zahl = n => { const g = Math.floor(n + 1e-9), r = n - g; return Math.abs(r - .5) < .01 ? (g || "") + "½" : n.toLocaleString(L("de-DE", "en-GB"), { maximumFractionDigits: n < 10 ? 2 : 0 }); };
   function menge(x, f) {
     if (x.zahl === undefined) return "";
     let n = x.zahl * f, e = x.einheit;
@@ -40,13 +40,15 @@ const Rezept = (() => {
   // Welche Zutaten kommen in einem Schritt vor? Verglichen wird das Hauptwort ohne Endung
   const glatt = s => s.toLowerCase().replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u");
   function dabei(x, t) {
-    const w = x.name.replace(/ ?\(.*|,.*| mit .*/g, "").toLowerCase().split(/[\s-]+/).at(-1);
+    const w = x.name.replace(/ ?\(.*|,.*| (mit|with) .*/g, "").toLowerCase().split(/[\s-]+/).at(-1);
     if (w.length < 2 || /^gewürze$/.test(w)) return false;
     if (w === "ei") return /\beier?n?\b/i.test(t);
+    if (w === "eggs") return /\beggs?\b/i.test(t);
+    if (w === "oil") return /\boil\b/i.test(t);
     if (/öl$/.test(w)) return /(^|[^a-zäöüß])öl\b/i.test(t) || t.toLowerCase().includes(w);
     return glatt(t).includes(glatt(w).slice(0, Math.max(4, w.length - (w.length > 5 ? 2 : 1))));
   }
-  const dauern = t => [...t.matchAll(/(\d+)(?:\s*bis\s*(\d+))?\s*(Minuten?|Stunden?)/g)].map(m => ({ text: m[0], s: +m[1] * (m[3][0] === "S" ? 3600 : 60) }));
+  const dauern = t => [...t.matchAll(/(\d+)(?:\s*(?:bis|to)\s*(\d+))?\s*(Minuten?|Stunden?|minutes?|hours?)/g)].map(m => ({ text: m[0], s: +m[1] * (/^[Sh]/.test(m[3]) ? 3600 : 60) }));
   const uhrzeit = s => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(s % 60).padStart(2, "0"); };
 
   const el = (tag, eig = {}, ...kinder) => { const e = document.createElement(tag); for (const [a, w] of Object.entries(eig)) a.startsWith("on") ? e[a] = w : e.setAttribute(a, w); e.append(...kinder.filter(x => x !== null && x !== "")); return e; };
@@ -55,12 +57,12 @@ const Rezept = (() => {
   const merke = () => { try { sessionStorage.setItem("rezept", JSON.stringify({ h: location.hash, ...st })); } catch { /* dann eben ohne */ } };
   const faktor = () => r.por ? st.por / r.por : 1;
   const portionen = () => !r.por ? "" : st.por + " " + (st.por === 1 ? L("Portion", "serving") : L("Portionen", "servings"));
-  const zeile = x => [menge(x, faktor()), x.name + (x.fest && faktor() !== 1 && !/\(für /.test(x.name) ? ` (für ${r.por})` : "")];
+  const zeile = x => [menge(x, faktor()), x.name + (x.fest && faktor() !== 1 && !/\(für /.test(x.name) ? ` (${L("für", "for")} ${r.por})` : "")];
 
   // Der Text fürs Bild, mit den gewählten Portionen
-  const bildtext = () => ["Zutaten: " + r.zutaten.map(x => zeile(x).filter(Boolean).join(" ")).join(", ") + ".", ...r.schritte.map((s, i) => `${i + 1}. ${s}`),
-    st.por !== r.textPor && r.schritte.some(mitMenge) ? `Mengen in den Schritten gelten für ${r.textPor} Portionen.` : "", r.gekuerzt ? "Die weiteren Schritte passen nicht auf die Karte." : ""].filter(Boolean).join("\n");
-  const mitMenge = t => /\d+ ?(ml|Liter|EL|TL|g|kg)\b/.test(t);
+  const bildtext = () => [L("Zutaten: ", "Ingredients: ") + r.zutaten.map(x => zeile(x).filter(Boolean).join(" ")).join(", ") + ".", ...r.schritte.map((s, i) => `${i + 1}. ${s}`),
+    st.por !== r.textPor && r.schritte.some(mitMenge) ? L(`Mengen in den Schritten gelten für ${r.textPor} Portionen.`, `Amounts in the steps are for ${r.textPor} servings.`) : "", r.gekuerzt ? L("Die weiteren Schritte passen nicht auf die Karte.", "The remaining steps do not fit on the card.") : ""].filter(Boolean).join("\n");
+  const mitMenge = t => /\d+ ?(ml|Liter|EL|TL|g|kg|litres?|tbsp|tsp)\b/.test(t);
 
   function einkauf() {
     const offen = r.zutaten.length - st.hat.length, box = $("einkauf");
@@ -71,7 +73,7 @@ const Rezept = (() => {
         r.por ? el("div", { class: "stufen" }, stufe(-1, "−", L("Weniger Portionen", "Fewer servings")), el("output", {}, portionen()), stufe(1, "+", L("Mehr Portionen", "More servings"))) : ""),
       el("label", { class: "markt" }, el("span", {}, L("Wo kaufst du ein?", "Where do you shop?")), el("select", { onchange: e => { st.markt = e.target.value; merke(); einkauf(); $("einkauf").querySelector("select").focus({ preventScroll: true }); } },
         ...[["", L("Egal", "Anywhere")], ...Object.entries(MAERKTE).map(([id, m]) => [id, m.name])].map(([id, n]) => el("option", { value: id, ...(id === (st.markt || "") ? { selected: "" } : {}) }, n)))),
-      marktzeile(st.markt) ? el("p", { class: "leise" }, marktzeile(st.markt) + " Sortiment je nach Filiale.") : "",
+      marktzeile(st.markt) ? el("p", { class: "leise" }, marktzeile(st.markt) + L(" Sortiment je nach Filiale.", " Stock varies by shop.")) : "",
       el("div", { class: "zeilen" }, ...r.zutaten.map((x, i) => { const [m, n] = zeile(x), wo = st.hat.includes(i) ? "" : fundort(x.name, st.markt); return el("button", { type: "button", class: "zeile", "aria-pressed": st.hat.includes(i), onclick: e => { const an = !st.hat.includes(i); st.hat = an ? [...st.hat, i] : st.hat.filter(j => j !== i); merke(); const o = box.scrollTop; einkauf(); box.scrollTop = o; box.querySelectorAll(".zeile")[i].focus({ preventScroll: true }); } }, el("span", {}, n, wo ? el("small", {}, wo) : ""), el("b", {}, m)); })));
     leiste();
   }
@@ -81,7 +83,7 @@ const Rezept = (() => {
     const f = r.zutaten.filter((_, i) => !st.hat.includes(i)), gruppen = new Map(LAUFWEG.map(a => [a, []]));
     for (const x of f.length ? f : r.zutaten) { const [m, n] = zeile(x), p = produkt(x.name, st.markt); gruppen.get(abteilung(x.name)).push(`- ${n}${m ? ", " + m : ""}${p ? ` (${p})` : ""}`); }
     const kopf = [r.por ? portionen() : "", MAERKTE[st.markt]?.name || ""].filter(Boolean).join(", ");
-    return [[`Einkauf: ${r.titel}`, kopf].filter(Boolean).join("\n"), ...[...gruppen].filter(g => g[1].length).map(([a, l]) => a + "\n" + l.join("\n"))].join("\n\n");
+    return [[L("Einkauf: ", "Shopping: ") + r.titel, kopf].filter(Boolean).join("\n"), ...[...gruppen].filter(g => g[1].length).map(([a, l]) => L(a, ABTEILUNG_EN[a]) + "\n" + l.join("\n"))].join("\n\n");
   }
   async function teile() {
     const t = listentext();

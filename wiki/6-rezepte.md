@@ -23,6 +23,18 @@ Zutaten: 200 g Berglinsen, 2 Stück Möhre, 1 EL Olivenöl, Salz.
 
 Passt etwas nicht zu dieser Form, erscheint wie bisher nur das Bild.
 
+## Auf Englisch
+
+Heißt die Art „Recipe“, ist die ganze Seite englisch, sonst deutsch. Die feste Schreibweise lautet dann:
+
+```
+Ingredients: 200 g brown lentils (Berglinsen), 2 carrots (Möhre), 1 tbsp olive oil (Olivenöl).
+1. Dice the carrots and fry for 5 minutes.
+2. Add the lentils, simmer for 25 minutes.
+```
+
+In Zeile 5 steht „4 servings“. Der deutsche Name in Klammern hilft beim Suchen im Laden. Übersetzen kann die Seite nicht: Der Text muss schon englisch ankommen.
+
 ## Supermärkte
 
 In `maerkte.js` stehen die Namen der Eigenmarken und Hinweise, wo eine Zutat steht. Das ist Handarbeit, Stand Dezember 2026. Preise und Bestand kennt die Seite nicht.
