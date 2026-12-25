@@ -28,3 +28,16 @@ const fundort = (zutat, markt) => {
   return [f[2][markt] ? `Such nach „${f[2][markt]}“.` : "", f[1], m.klein && f[3] || ""].filter(Boolean).join(" ");
 };
 const marktzeile = markt => { const m = MAERKTE[markt]; if (!m) return ""; return m.nurBio ? "Hier ist alles bio." : m.bio ? `Bio heißt hier „${m.bio}“.` : `Pflanzliches heißt hier „${m.pflanzlich}“.`; };
+// Abteilungen für die geteilte Liste, in der Reihenfolge, wie man meist durch den Laden geht. Die erste passende Regel gilt
+const ABTEILUNG = [
+  ["Zu Hause prüfen", /^(salz|pfeffer|gewürze)\b/i],
+  ["Tiefkühlung", /\(TK\)|tiefgekühlt|tiefkühl/i],
+  ["Vorratsregal", /\((glas|dose)\)|kokosmilch|haferdrink|mehl|passierte|getrocknet/i],
+  ["Brot", /brot|brötchen|toast/i],
+  ["Kühlregal", /tofu|tempeh|miso|kimchi|sauerkraut|joghurt|sahne|butter|milch|käse|mozzarella|feta|quark|schmand|gnocchi|^ei(er)?$|filet|hähnchen|hack|lachs|fisch/i],
+  ["Vorratsregal", /linsen|bohnen|erbsen|hafer|hirse|graupen|nudeln|pasta|reis|zucker|tahin|nüsse|mandeln|leinsamen|kerne|öl\b|honig|senf|essig|backpulver|vanille|zimt|majoran|oregano|thymian|kümmel|curry|kurkuma|pulver/i],
+  ["Gemüse und Obst", /apfel|äpfel|birne|banane|beeren|zitrone|kohl|wirsing|brokkoli|spinat|salat|möhre|karotte|pastinake|bete|sellerie|kartoffel|kürbis|lauch|zwiebel|knoblauch|ingwer|champignon|pilz|tomate|paprika|gurke|zucchini|radieschen|basilikum|petersilie|kräuter/i],
+];
+const LAUFWEG = ["Gemüse und Obst", "Brot", "Kühlregal", "Tiefkühlung", "Vorratsregal", "Sonstiges", "Zu Hause prüfen"];
+const abteilung = zutat => (ABTEILUNG.find(a => a[1].test(zutat)) || ["Sonstiges"])[0];
+const produkt = (zutat, markt) => FUNDORT.find(x => x[0].test(zutat))?.[2][markt] || "";

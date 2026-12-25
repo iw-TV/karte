@@ -76,8 +76,15 @@ const Rezept = (() => {
     leiste();
   }
 
+  // Schlichter Text ohne Sternchen: "- " wird in WhatsApp zur Aufzählung und bleibt überall sonst lesbar
+  function listentext() {
+    const f = r.zutaten.filter((_, i) => !st.hat.includes(i)), gruppen = new Map(LAUFWEG.map(a => [a, []]));
+    for (const x of f.length ? f : r.zutaten) { const [m, n] = zeile(x), p = produkt(x.name, st.markt); gruppen.get(abteilung(x.name)).push(`- ${n}${m ? ", " + m : ""}${p ? ` (${p})` : ""}`); }
+    const kopf = [r.por ? portionen() : "", MAERKTE[st.markt]?.name || ""].filter(Boolean).join(", ");
+    return [[`Einkauf: ${r.titel}`, kopf].filter(Boolean).join("\n"), ...[...gruppen].filter(g => g[1].length).map(([a, l]) => a + "\n" + l.join("\n"))].join("\n\n");
+  }
   async function teile() {
-    const f = r.zutaten.filter((_, i) => !st.hat.includes(i)), t = (f.length ? f : r.zutaten).map(x => zeile(x).filter(Boolean).join(" ")).join("\n");
+    const t = listentext();
     if (navigator.share) { try { await navigator.share({ title: r.titel, text: t }); return; } catch (e) { if (e.name === "AbortError") return; } }
     try { await navigator.clipboard.writeText(t); $("hinweis").textContent = L("Liste kopiert.", "List copied."); } catch { $("hinweis").textContent = L("Teilen ging hier nicht.", "Sharing did not work here."); }
   }
