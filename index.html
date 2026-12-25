@@ -5,7 +5,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data: blob: https://upload.wikimedia.org https://thumb.wikimedia.org; connect-src https://commons.wikimedia.org; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,"><link rel="stylesheet" href="karte.css">
 </head><body>
-<main><img id="bild" alt="" hidden><p id="info" role="status">Karte wird gezeichnet …</p></main>
-<footer><p id="hinweis"></p><div><a id="quelle" rel="noopener noreferrer" target="_blank" hidden></a><button id="sichern" type="button" hidden></button></div></footer>
+<main><img id="bild" alt="" hidden><p id="info" role="status">Karte wird gezeichnet …</p><section id="einkauf"></section><section id="kochen"></section></main>
+<footer><p id="hinweis"></p><div><a id="quelle" rel="noopener noreferrer" target="_blank" hidden></a><button id="sichern" type="button" hidden></button></div><div id="tasten"></div></footer>
+<nav id="wahl" hidden></nav>
+<script src="maerkte.js"></script>
+<script src="rezept.js"></script>
 <script src="karte.js"></script>
 </body></html>
