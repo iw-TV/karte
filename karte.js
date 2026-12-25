@@ -76,26 +76,30 @@ function zeichne(k, bild) {
 
 async function zeig() {
   const melde = t => { $("bild").hidden = true; $("sichern").hidden = true; $("quelle").hidden = true; $("hinweis").textContent = ""; $("info").textContent = t; };
-  document.documentElement.lang = L("de", "en");
+  document.documentElement.lang = L("de", "en"); Rezept.aus();
   let k = null;
   try { k = await lies(); } catch { return melde(L("Dieser Link ist unvollständig. Scanne den Code noch einmal.", "This link is incomplete. Please scan the code again.")); }
   if (!k) return melde(location.hash.length > 1 ? L("Dieser Link ist unvollständig. Scanne den Code noch einmal.", "This link is incomplete. Please scan the code again.") : L("Hier erscheint eine Karte, wenn du einen passenden QR-Code scannst.", "A card appears here when you scan a matching QR code."));
   melde(L("Karte wird gezeichnet …", "Drawing the card …"));
   const [bild] = await Promise.all([gemaelde(k.datei), document.fonts.load("600 60px Newsreader"), document.fonts.load("400 40px Schibsted"), document.fonts.load("600 40px Schibsted")]);
-  const cv = zeichne(k, bild), typ = bild ? "image/jpeg" : "image/png";
-  const blob = await new Promise(r => cv.toBlob(r, typ, .92));
-  $("bild").src = cv.toDataURL(typ, .92); $("bild").width = cv.width; $("bild").height = cv.height;
-  $("bild").alt = [k.art, k.titel, k.inhalt, k.quelle, k.datum].filter(Boolean).join(". "); $("bild").hidden = false; $("info").textContent = "";
-  const name = (k.titel.replace(/[^\p{L}\p{N}]+/gu, " ").trim().slice(0, 40) || "Karte") + (bild ? ".jpg" : ".png"), datei = new File([blob], name, { type: typ });
-  const teilbar = !!navigator.canShare?.({ files: [datei] });
+  const typ = bild ? "image/jpeg" : "image/png", name = (k.titel.replace(/[^\p{L}\p{N}]+/gu, " ").trim().slice(0, 40) || "Karte") + (bild ? ".jpg" : ".png");
+  let blob = null, datei = null, lauf = 0;
+  const male = async () => {
+    const nr = ++lauf, cv = zeichne(k, bild), b = await new Promise(r => cv.toBlob(r, typ, .92)); if (nr !== lauf) return;
+    blob = b; datei = new File([b], name, { type: typ });
+    $("bild").src = cv.toDataURL(typ, .92); $("bild").width = cv.width; $("bild").height = cv.height;
+    $("bild").alt = [k.art, k.titel, k.inhalt, k.quelle, k.datum].filter(Boolean).join(". ");
+  };
+  await male(); $("bild").hidden = false; $("info").textContent = "";
   $("sichern").textContent = L("Bild sichern", "Save image"); $("sichern").hidden = false;
   $("sichern").onclick = async () => {
-    if (teilbar) { try { await navigator.share({ files: [datei] }); return; } catch (e) { if (e.name === "AbortError") return; } }
+    if (navigator.canShare?.({ files: [datei] })) { try { await navigator.share({ files: [datei] }); return; } catch (e) { if (e.name === "AbortError") return; } }
     const a = document.createElement("a"), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000);
   };
   let ziel = null; try { ziel = new URL("https://" + k.adresse); } catch { /* ohne Adresse kein Knopf */ }
   if (k.adresse && ziel && ziel.protocol === "https:" && !ziel.username && ziel.hostname.includes(".")) { $("quelle").href = ziel.href; $("quelle").textContent = L("Zu ", "Open ") + ziel.hostname.replace(/^www\./, ""); $("quelle").hidden = false; }
   $("hinweis").textContent = L("Der Text steckt im Link, hier wird nichts gespeichert.", "The text is inside the link, nothing is stored here.");
+  const rezept = Rezept.lies(k); if (rezept) Rezept.an(rezept, (inhalt, datum) => { k.inhalt = inhalt; k.datum = datum; male(); });
 }
 addEventListener("hashchange", zeig);
 zeig();

@@ -23,6 +23,16 @@ flowchart LR
 
 Der ganze Text steht im Link, hinter dem Zeichen `#`. Diesen Teil schickt der Browser nicht an den Server. Die Seite selbst speichert nichts, setzt keine Cookies und zählt keine Besuche. In diesem Repo liegen nur Programmcode, Anleitung und ein Beispiel.
 
+## Rezepte können mehr
+
+Hat eine Karte die Art „Rezept“, kann man nach dem Scannen wählen:
+
+- **Bild:** das ganze Rezept als Bild sichern.
+- **Einkaufen:** Zutaten abhaken, Portionen ändern, Markt wählen, Liste teilen.
+- **Kochen:** ein Schritt pro Bildschirm, mit Timern und den passenden Zutaten.
+
+Häkchen und Portionen bleiben nur auf dem Handy, das gescannt hat. Wie der Text dafür aussehen muss, steht in [Rezepte](wiki/6-rezepte.md).
+
 ## Selbst bauen
 
 Du brauchst nur ein GitHub-Konto. Das [Wiki](wiki/README.md) führt dich durch:
@@ -32,6 +42,7 @@ Du brauchst nur ein GitHub-Konto. Das [Wiki](wiki/README.md) führt dich durch:
 3. [Links und QR-Codes erzeugen](wiki/3-links-und-qr-codes.md)
 4. [Aussehen anpassen](wiki/4-aussehen-anpassen.md)
 5. [Datenschutz und Grenzen](wiki/5-datenschutz-und-grenzen.md)
+6. [Rezepte](wiki/6-rezepte.md)
 
 ## In English
 

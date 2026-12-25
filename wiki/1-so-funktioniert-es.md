@@ -47,6 +47,8 @@ Danach wird der Text zusammengedrückt, wie in einer ZIP-Datei (das Verfahren he
 | --- | --- |
 | `index.html` | Gerüst der Seite und Sicherheitsregeln |
 | `karte.js` | Packt den Text aus und zeichnet das Bild |
+| `rezept.js` | Einkaufsliste und Kochen bei Rezepten |
+| `maerkte.js` | Eigenmarken und Fundorte je Supermarkt |
 | `karte.css` | Aussehen der Seite rund um das Bild |
 | `schrift/` | Die beiden Schriften, damit nichts von fremden Servern kommt |
 | `.nojekyll` | Sagt GitHub: Dateien so ausliefern, wie sie sind |
