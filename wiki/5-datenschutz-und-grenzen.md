@@ -28,7 +28,7 @@ Eine verschickte Karte lässt sich nicht zurückholen.
 ## Grenzen
 
 - Gebraucht wird ein aktueller Browser. Sehr alte können den Text nicht auspacken.
-- Bilder gibt es nur von Wikimedia Commons. Lädt eines nicht, erscheint die Karte ohne Bild. Die Lizenz des Bildes prüfst du selbst.
+- Bilder gibt es nur von Wikimedia Commons. Lädt eines nicht, erscheint die Karte ohne Bild. Urheber und Lizenz schreibt die Seite unter das Bild, so wie Wikimedia sie angibt. Ob das für deinen Zweck reicht, prüfst du auf der Seite des Bildes („Bildnachweis“).
 - Jeder kann einen Link zu deiner Seite mit eigenem Text bauen. Eine Karte ist also kein Beweis, dass du sie geschrieben hast.
 
 [Zurück zur Übersicht](README.md)

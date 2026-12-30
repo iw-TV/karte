@@ -19,11 +19,19 @@ async function lies() {
 async function gemaelde(datei) {
   if (!datei) return null;
   try {
-    const r = await fetch("https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=960&titles=" + encodeURIComponent("File:" + datei), { credentials: "omit" });
-    const u = (await r.json()).query.pages[0].imageinfo[0].thumburl;
+    const r = await fetch("https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&prop=imageinfo&iiprop=url%7Cextmetadata&iiextmetadatafilter=Artist%7CLicenseShortName&iiurlwidth=960&titles=" + encodeURIComponent("File:" + datei), { credentials: "omit" });
+    const info = (await r.json()).query.pages[0].imageinfo[0], u = info.thumburl;
     if (!/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(u)) return null;
-    const b = new Image(); b.crossOrigin = "anonymous"; b.src = u; await b.decode(); return b;
+    const b = new Image(); b.crossOrigin = "anonymous"; b.src = u; await b.decode();
+    b.nachweis = nachweis(info.extmetadata || {}); b.seite = /^https:\/\/commons\.wikimedia\.org\//.test(info.descriptionurl) ? info.descriptionurl : ""; return b;
   } catch { return null; }
+}
+
+// Viele Lizenzen verlangen, dass Urheber und Lizenz beim Bild stehen. Beides kommt von Wikimedia, der Urheber als HTML
+function nachweis(m) {
+  const wer = new DOMParser().parseFromString(m.Artist?.value || "", "text/html").body.textContent.replace(/\s+/g, " ").trim();
+  const frei = (m.LicenseShortName?.value || "").trim(), lizenz = /^(public domain|pd\b)/i.test(frei) ? L("gemeinfrei", "public domain") : frei;
+  return { wer: wer || L("Urheber siehe Commons", "author see Commons"), rest: [lizenz, "Wikimedia Commons"].filter(Boolean).join(", ") };
 }
 
 function umbruch(c, text, breite) {
@@ -52,7 +60,7 @@ function zeichne(k, bild) {
     c.font = serif(gt); const t = umbruch(c, k.titel, B); c.font = sans(gx); const x = k.inhalt ? umbruch(c, k.inhalt, B) : [];
     let bh = 0, bb = 0; if (bild) { const f = Math.min(B / bild.naturalWidth, max / bild.naturalHeight); bb = bild.naturalWidth * f; bh = bild.naturalHeight * f; }
     const unten = 60 + 34 + 72;
-    return { gt, gx, t, x, bh, bb, ende: RAND + (bild ? bh + 52 : 0) + 40 + 26 + t.length * gt * 1.05 + (x.length ? 40 + lang(x, gx) : 0) + 44 + unten };
+    return { gt, gx, t, x, bh, bb, ende: RAND + (bild ? bh + 86 : 0) + 40 + 26 + t.length * gt * 1.05 + (x.length ? 40 + lang(x, gx) : 0) + 44 + unten };
   };
   const breit = Math.max(...k.titel.split(" ").map(w => { c.font = serif(100); return c.measureText(w).width; }));
   const start = Math.min(bild ? 88 : 124, 100 * B / breit);
@@ -61,7 +69,11 @@ function zeichne(k, bild) {
   cv.width = W; cv.height = hoehe;
   c.fillStyle = "#FFFFFF"; c.fillRect(0, 0, W, hoehe); c.textBaseline = "alphabetic";
   let y = RAND;
-  if (bild) { c.drawImage(bild, RAND, y, plan.bb, plan.bh); y += plan.bh + 52; }
+  if (bild) { c.drawImage(bild, RAND, y, plan.bb, plan.bh); y += plan.bh + 86;
+    // Bildnachweis unter dem Bild. Ein langer Name wird gekürzt, die Lizenz bleibt immer ganz
+    c.font = sans(26); c.fillStyle = "#3A3F47"; const vor = L("Bild: ", "Image: "), nach = ", " + bild.nachweis.rest; let wer = bild.nachweis.wer;
+    while (wer.length > 3 && c.measureText(vor + wer + nach).width > B) wer = wer.replace(/…$/, "").slice(0, -1).trimEnd() + "…";
+    c.fillText(vor + wer + nach, RAND, y - 50); }
   c.fillStyle = "#93324C"; c.font = sans(38, 600); c.fillText(k.art, RAND, y + 30); y += 40 + 26;
   c.fillStyle = "#16181C"; c.font = serif(plan.gt); if ("letterSpacing" in c) c.letterSpacing = "-0.01em";
   for (const z of plan.t) { y += plan.gt * 1.05; c.fillText(z, RAND - 2, y - plan.gt * .16); }
@@ -76,7 +88,7 @@ function zeichne(k, bild) {
 }
 
 async function zeig() {
-  const melde = t => { $("bild").hidden = true; $("sichern").hidden = true; $("quelle").hidden = true; $("hinweis").textContent = ""; $("info").textContent = t; };
+  const melde = t => { $("bild").hidden = true; $("sichern").hidden = true; $("quelle").hidden = true; $("bildrecht").hidden = true; $("recht").textContent = L("Impressum", "Imprint"); $("recht").href = "legal.html#" + L("de", "en"); $("hinweis").textContent = ""; $("info").textContent = t; };
   DE = BROWSER_DE; Rezept.aus();
   let k = null;
   try { k = await lies(); if (k && /^(Rezept|Recipe)$/.test(k.art)) DE = k.art === "Rezept"; document.documentElement.lang = L("de", "en"); } catch { return melde(L("Dieser Link ist unvollständig. Scanne den Code noch einmal.", "This link is incomplete. Please scan the code again.")); }
@@ -89,7 +101,7 @@ async function zeig() {
     const nr = ++lauf, cv = zeichne(k, bild), b = await new Promise(r => cv.toBlob(r, typ, .92)); if (nr !== lauf) return;
     blob = b; datei = new File([b], name, { type: typ });
     $("bild").src = cv.toDataURL(typ, .92); $("bild").width = cv.width; $("bild").height = cv.height;
-    $("bild").alt = [k.art, k.titel, k.inhalt, k.quelle, k.datum].filter(Boolean).join(". ");
+    $("bild").alt = [k.art, k.titel, k.inhalt, bild && L("Bild: ", "Image: ") + bild.nachweis.wer + ", " + bild.nachweis.rest, k.quelle, k.datum].filter(Boolean).join(". ");
   };
   await male(); $("bild").hidden = false; $("info").textContent = "";
   $("sichern").textContent = L("Bild sichern", "Save image"); $("sichern").hidden = false;
@@ -100,6 +112,7 @@ async function zeig() {
   let ziel = null; try { ziel = new URL("https://" + k.adresse); } catch { /* ohne Adresse kein Knopf */ }
   if (k.adresse && ziel && ziel.protocol === "https:" && !ziel.username && ziel.hostname.includes(".")) { $("quelle").href = ziel.href; $("quelle").textContent = L("Zu ", "Open ") + ziel.hostname.replace(/^www\./, ""); $("quelle").hidden = false; }
   $("hinweis").textContent = L("Der Text steckt im Link, hier wird nichts gespeichert.", "The text is inside the link, nothing is stored here.");
+  if (bild?.seite) { $("bildrecht").href = bild.seite; $("bildrecht").textContent = L("Bildnachweis", "Image credit"); $("bildrecht").hidden = false; }
   const rezept = Rezept.lies(k); if (rezept) Rezept.an(rezept, (inhalt, datum) => { k.inhalt = inhalt; k.datum = datum; male(); });
 }
 addEventListener("hashchange", zeig);
