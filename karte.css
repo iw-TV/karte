@@ -13,13 +13,13 @@ a,button{display:inline-flex;align-items:center;justify-content:center;min-heigh
 a{display:block;min-width:0;padding-block:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}button{flex:none}
 a[hidden],button[hidden]{display:none}button{background:var(--acc);border-color:var(--acc);color:var(--on)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-@media(max-width:340px){a,button{padding:0 12px;font-size:15px}}
+@media(max-width:340px){a,button{padding-inline:12px;font-size:15px}}
 
 /* Rezeptkarten: Auswahl unten, dazu Einkaufsliste und Kochen */
 #wahl{display:flex;border-top:1px solid var(--line);padding:0 8px env(safe-area-inset-bottom)}#wahl[hidden]{display:none}
 #wahl button{flex:1;min-height:54px;padding:0 4px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--ink);font-weight:500}
 #wahl button[aria-pressed=true]{color:var(--acc);border-color:var(--acc);font-weight:700}
-body[data-blick] footer{padding-bottom:12px}#hinweis:empty{display:none}footer div:empty{display:none}
+body[data-blick] footer{padding-bottom:12px}footer div:empty{display:none}
 section{display:none}
 body[data-blick=einkauf],body[data-blick=kochen]{--bg:light-dark(#FFFFFF,#1E2126)}
 body:is([data-blick=einkauf],[data-blick=kochen]) :is(#bild,#sichern,#quelle){display:none}
@@ -44,3 +44,6 @@ button.zeile[aria-pressed=true]{color:var(--soft)}button.zeile[aria-pressed=true
 #tasten button:not(.still){flex:1}
 @media(max-height:600px){body[data-blick] #hinweis{display:none}}
 .allergie{margin:0 0 8px!important;font-size:15px;line-height:1.4}.gross+.allergie{margin-top:14px!important}
+/* Kleine Links im Text: Bildnachweis und Impressum */
+#fuss a{display:inline;padding:14px 0;border:0;border-radius:0;font-size:14px;font-weight:400;line-height:1.35;color:var(--soft);text-decoration:underline;text-underline-offset:3px;margin-right:10px}#fuss a[hidden]{display:none}
+body:is([data-blick=einkauf],[data-blick=kochen]) #fuss a{display:none}body:is([data-blick=einkauf],[data-blick=kochen]) #fuss:has(#hinweis:empty){display:none}
